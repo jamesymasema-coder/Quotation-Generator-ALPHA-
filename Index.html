@@ -1,0 +1,2067 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quotation Generator - PT. Makmur Sejahtera Mesindo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #f1f5f9;
+      color: #1e293b;
+      margin: 0;
+    }
+
+    /* A4 Paper Preview Styling - Strict 210mm x 297mm Fixed Page */
+    .a4-sheet {
+      width: 210mm;
+      height: 297mm;
+      min-height: 297mm;
+      max-height: 297mm;
+      overflow: hidden;
+      position: relative;
+      padding: 10mm 14mm 9mm 14mm;
+      background: #ffffff;
+      color: #1e293b;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-sizing: border-box;
+      margin-bottom: 18px;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .a4-sheet:last-child {
+      margin-bottom: 0;
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    .a4-body-content {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Two-tone split divider matching Masema letterhead */
+    .split-divider {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      margin: 4px 0 10px 0;
+    }
+    .split-line-left {
+      width: 58%;
+      height: 1.5px;
+      background-color: #cbd5e1;
+    }
+    .split-line-right {
+      width: 42%;
+      height: 4px;
+      background-color: #1b3c96;
+    }
+
+    /* Print Styling */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .preview-wrapper {
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        display: block !important;
+      }
+      #a4PagesContainer {
+        display: block !important;
+        width: 100% !important;
+      }
+      .a4-sheet {
+        box-shadow: none !important;
+        margin: 0 !important;
+        width: 210mm !important;
+        height: 297mm !important;
+        min-height: 297mm !important;
+        max-height: 297mm !important;
+        overflow: hidden !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row">
+
+  <!-- LEFT PANEL: QUOTATION GENERATOR FORM -->
+  <aside class="no-print w-full lg:w-[450px] xl:w-[490px] bg-white border-r border-slate-200 lg:h-screen lg:overflow-y-auto flex-shrink-0 shadow-sm z-10">
+    <!-- Sticky Header -->
+    <div class="sticky top-0 z-20 bg-[#1b3c96] text-white px-5 py-4 flex items-center justify-between shadow-md">
+      <div>
+        <h1 class="text-base font-bold tracking-wide leading-tight">MASEMA QUOTATION</h1>
+        <p class="text-[11px] text-blue-200">PT. Makmur Sejahtera Mesindo</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <input type="file" id="masterLogoInput" accept=".svg,.png,.webp,.jpg,.jpeg,image/*" class="hidden" onchange="handleMasterLogoUpload(event)" />
+        <button type="button" onclick="document.getElementById('masterLogoInput').click()" class="px-2.5 py-1.5 text-xs font-medium bg-white/15 hover:bg-white/25 rounded-lg transition cursor-pointer flex items-center gap-1" title="Upload Logo Master (.svg / .png / .webp)">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+          </svg>
+          Upload Logo
+        </button>
+        <button type="button" onclick="resetForm()" class="px-2.5 py-1.5 text-xs font-medium bg-white/15 hover:bg-white/25 rounded-lg transition cursor-pointer" title="Kosongkan Form">
+          Reset
+        </button>
+        <button type="button" onclick="previewQuotationStep1()" class="px-2.5 py-1.5 text-xs font-semibold bg-blue-800/80 hover:bg-blue-700 text-white border border-white/25 rounded-lg transition cursor-pointer">
+          Preview
+        </button>
+        <button type="button" onclick="exportToPDF()" class="px-3 py-1.5 text-xs font-semibold bg-white text-[#1b3c96] hover:bg-blue-50 rounded-lg shadow transition flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+          </svg>
+          Export to PDF
+        </button>
+      </div>
+    </div>
+
+    <div id="logoStatusBanner" class="hidden bg-emerald-50 border-b border-emerald-200 px-5 py-2 flex items-center justify-between text-[11px] text-emerald-800">
+      <span class="font-medium flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+        Logo Master tersimpan permanen di browser ini.
+      </span>
+      <button type="button" onclick="resetMasterLogo()" class="text-red-600 hover:underline font-semibold cursor-pointer">Hapus Logo</button>
+    </div>
+
+    <form id="quoteForm" class="p-5 space-y-5 text-sm" onsubmit="return false;">
+
+      <!-- SECTION 1: IDENTITAS SURAT PENAWARAN -->
+      <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-3">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-[#1b3c96] flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-[#1b3c96]"></span>
+          1. Lokasi Cabang &amp; Identitas Surat
+        </h2>
+
+        <div>
+          <label for="selectBranchLocation" class="block text-xs font-semibold text-slate-700 mb-1">Lokasi Cabang MASEMA (Kop Surat)</label>
+          <select id="selectBranchLocation" onchange="handleBranchChange()"
+            class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1b3c96]/30 focus:border-[#1b3c96] font-semibold text-slate-800 cursor-pointer">
+            <option value="JAKARTA" selected>Jakarta — PIK Sentra Industri Terpadu I &amp; II</option>
+            <option value="SURABAYA">Surabaya — Margomulyo Jaya, Balongsari</option>
+            <option value="SEMARANG">Semarang — Jl. Raya Nasional Semarang Kendal KM 10</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="inputTanggal" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Surat</label>
+            <input type="text" id="inputTanggal" value="" placeholder="Contoh: 27 Februari 2025"
+              class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1b3c96]/30 focus:border-[#1b3c96]" />
+          </div>
+          <div>
+            <label for="inputNoSurat" class="block text-xs font-semibold text-slate-700 mb-1">No. Kode Surat Penawaran</label>
+            <input type="text" id="inputNoSurat" value="" placeholder="02-221/MSM/QUO/CT/II/25-J0001"
+              class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1b3c96]/30 focus:border-[#1b3c96]" />
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 2: DATA CUSTOMER -->
+      <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-3">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-[#1b3c96] flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-[#1b3c96]"></span>
+          2. Data Customer (Kepada Yth)
+        </h2>
+
+        <div>
+          <label for="inputCustomer" class="block text-xs font-semibold text-slate-700 mb-1">Nama Perusahaan Customer</label>
+          <input type="text" id="inputCustomer" value="" placeholder="Contoh: PT. TEKOMAS KAKAO"
+            class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1b3c96]/30 focus:border-[#1b3c96]" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="inputUp" class="block text-xs font-semibold text-slate-700 mb-1">Up (Nama Penerima / PIC)</label>
+            <input type="text" id="inputUp" value="" placeholder="Contoh: Bpk. Raditya Rahmat"
+              class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1b3c96]/30 focus:border-[#1b3c96]" />
+          </div>
+          <div>
+            <label for="inputEmailMob" class="block text-xs font-semibold text-slate-700 mb-1">Email / No. Telp Customer</label>
+            <input type="text" id="inputEmailMob" value="" placeholder="email@perusahaan.com / 0812..."
+              class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1b3c96]/30 focus:border-[#1b3c96]" />
+          </div>
+        </div>
+
+        <div>
+          <label for="inputPerihal" class="block text-xs font-semibold text-slate-700 mb-1">Perihal</label>
+          <input type="text" id="inputPerihal" value="Penawaran Harga Mesin"
+            class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1b3c96]/30 focus:border-[#1b3c96]" />
+        </div>
+      </div>
+
+      <!-- SECTION 3: DAFTAR MESIN, DISKON & PPN -->
+      <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-[#1b3c96] flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-[#1b3c96]"></span>
+            3. Mesin, Harga &amp; Diskon
+          </h2>
+          <button type="button" onclick="addItem()" class="px-2.5 py-1 text-[11px] font-semibold bg-[#1b3c96] text-white hover:bg-blue-800 rounded-lg transition cursor-pointer">
+            + Tambah Manual
+          </button>
+        </div>
+
+        <!-- Quick Catalog Picker (Auto-inserts specs & price directly on selection) -->
+        <div class="bg-blue-50/80 p-3 rounded-lg border border-blue-200/80 space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="catalogSelect" class="block text-[11px] font-bold text-[#1b3c96]">
+              Pilih Cepat dari Pricelist &amp; Katalog Masema:
+            </label>
+            <span class="text-[10px] font-medium text-blue-700 bg-blue-100 px-1.5 py-0.5 rounded">Otomatis Masuk</span>
+          </div>
+          <input type="text" id="catalogSearch" placeholder="Cari model / nama mesin (cth: MSY-60SS, MSB-189, Spiral)..." oninput="filterCatalogDropdown()"
+            class="w-full px-2.5 py-1.5 text-xs bg-white border border-blue-200 rounded-lg focus:outline-none focus:border-[#1b3c96]" />
+          <select id="catalogSelect" onchange="quickInsertFromCatalog()"
+            class="w-full px-2.5 py-2 text-xs bg-white border border-blue-300 rounded-lg focus:outline-none focus:border-[#1b3c96] font-medium text-slate-800 cursor-pointer">
+            <option value="">-- Klik untuk pilih mesin --</option>
+          </select>
+        </div>
+
+        <!-- Dynamic Items Container -->
+        <div id="itemsFormContainer" class="space-y-3"></div>
+
+        <!-- Discount & PPN Controls -->
+        <div class="pt-2 border-t border-slate-200 grid grid-cols-2 gap-3 items-end">
+          <div>
+            <label for="inputDiscount" class="block text-xs font-semibold text-slate-700 mb-1">Diskon (%)</label>
+            <input type="number" id="inputDiscount" value="" min="0" max="100" step="0.5" placeholder="0"
+              class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1b3c96]/30 focus:border-[#1b3c96]" />
+          </div>
+          <div class="pb-1.5">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+              <input type="checkbox" id="inputIncludePPN" checked
+                class="w-4 h-4 rounded text-[#1b3c96] focus:ring-[#1b3c96] border-slate-300" />
+              <span class="text-xs font-semibold text-slate-700">Hitung PPN 11%</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 4: SYARAT & KETENTUAN -->
+      <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-3">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-[#1b3c96] flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-[#1b3c96]"></span>
+          4. Syarat dan Ketentuan
+        </h2>
+
+        <div>
+          <label for="inputPengiriman" class="block text-xs font-semibold text-slate-700 mb-1">Pengiriman</label>
+          <input type="text" id="inputPengiriman" value="" placeholder="2 - 3 hari, setelah PO & DP diterima"
+            class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1b3c96]/30 focus:border-[#1b3c96]" />
+        </div>
+
+        <div>
+          <label for="inputPembayaran" class="block text-xs font-semibold text-slate-700 mb-1">Pembayaran (Enter untuk baris baru)</label>
+          <textarea id="inputPembayaran" rows="2" placeholder="50% Down Payment&#10;50% Sebelum mesin dikirim"
+            class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1b3c96]/30 focus:border-[#1b3c96]"></textarea>
+        </div>
+
+        <div>
+          <label for="inputGaransi" class="block text-xs font-semibold text-slate-700 mb-1">Garansi</label>
+          <textarea id="inputGaransi" rows="2" placeholder="1 (satu) tahun untuk sparepart bagian mekanik mesin&#10;6 (enam) bulan untuk bagian elektrik (DILUAR HUMAN ERROR)"
+            class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1b3c96]/30 focus:border-[#1b3c96]"></textarea>
+        </div>
+      </div>
+
+      <!-- SECTION 5: SALES / PIC & NOMOR TELEPON -->
+      <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-3">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-[#1b3c96] flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-[#1b3c96]"></span>
+          5. Sales / PIC &amp; Nomor Telepon
+        </h2>
+
+        <div>
+          <label for="selectSalesPreset" class="block text-xs font-semibold text-slate-700 mb-1">Pilih Nama Sales / PIC</label>
+          <select id="selectSalesPreset" onchange="handleSalesChange()"
+            class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1b3c96]/30 focus:border-[#1b3c96] font-medium text-slate-800 cursor-pointer">
+            <option value="" selected>-- Pilih Sales / PIC --</option>
+            <option value="James Yapriadi|+62 811-8115-0279">James Yapriadi</option>
+            <option value="Fransisca|+62 812-8465-4008">Fransisca</option>
+            <option value="Budi Santoso|+62 813-8890-1122">Budi Santoso</option>
+            <option value="Andi Wijaya|+62 812-9901-3344">Andi Wijaya</option>
+            <option value="CUSTOM">+ Ketik Nama Manual...</option>
+          </select>
+        </div>
+
+        <div id="customSalesNameWrapper" class="hidden">
+          <label for="inputSalesName" class="block text-xs font-semibold text-slate-700 mb-1">Nama Sales / PIC (Manual)</label>
+          <input type="text" id="inputSalesName" value="" placeholder="Ketik Nama Sales / PIC"
+            class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1b3c96]/30 focus:border-[#1b3c96]" />
+        </div>
+
+        <div>
+          <label for="inputSalesPhone" class="block text-xs font-semibold text-slate-700 mb-1">Nomor Telepon Sales / PIC</label>
+          <input type="text" id="inputSalesPhone" value="" placeholder="+62 8XX-XXXX-XXXX"
+            class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1b3c96]/30 focus:border-[#1b3c96]" />
+        </div>
+      </div>
+
+      <!-- 2-STEP ACTION BUTTONS: STEP 1 PREVIEW & STEP 2 EXPORT TO PDF -->
+      <div class="pt-1 grid grid-cols-2 gap-3">
+        <button type="button" onclick="previewQuotationStep1()"
+          class="w-full py-3 px-4 text-xs font-bold bg-white text-[#1b3c96] border-2 border-[#1b3c96] hover:bg-blue-50 rounded-xl shadow-xs transition flex items-center justify-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+          </svg>
+          1. Preview
+        </button>
+
+        <button type="button" onclick="exportToPDF()"
+          class="w-full py-3 px-4 text-xs font-bold bg-[#1b3c96] text-white hover:bg-blue-900 rounded-xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+          </svg>
+          2. Export to PDF
+        </button>
+      </div>
+
+      <!-- SECTION 6: RIWAYAT QUOTATION (OTOMATIS SAAT EXPORT PDF) & EXPORT EXCEL -->
+      <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-[#1b3c96] flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+              6. Riwayat &amp; Google Sheets (<span id="historyCount">0</span>)
+            </h2>
+            <p class="text-[10px] text-slate-500 mt-0.5">Otomatis tercatat &amp; terkirim saat klik Export to PDF</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="openSheetsSetupModal()"
+              class="px-2.5 py-1.5 text-[11px] font-semibold bg-white text-emerald-800 border border-emerald-300 hover:bg-emerald-50 rounded-lg transition flex items-center gap-1 cursor-pointer" title="Atur Kolom & Koneksi Google Sheets">
+              <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path>
+              </svg>
+              Atur Kolom &amp; Sync
+            </button>
+            <button type="button" onclick="exportHistoryToCSV()"
+              class="px-2.5 py-1.5 text-[11px] font-semibold bg-emerald-700 text-white hover:bg-emerald-800 rounded-lg transition flex items-center gap-1 cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+              </svg>
+              CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- Google Sheets Connection Status Pill -->
+        <div id="sheetsStatusBanner" class="bg-white px-3 py-2 rounded-lg border border-slate-200 flex items-center justify-between gap-2 text-[11px]">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span id="sheetsStatusDot" class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+            <span id="sheetsStatusText" class="text-slate-600 truncate">Google Sheets: Belum dihubungkan (Klik Atur Kolom &amp; Sync)</span>
+          </div>
+          <a href="https://docs.google.com/spreadsheets/d/11GNEbgl9R0mzyXmk7xsdL38qtHzNtKlfUZ_ng9EZ1Jo/edit?usp=sharing" target="_blank" rel="noopener"
+            class="text-[#1b3c96] font-semibold hover:underline shrink-0">Buka Sheet ↗</a>
+        </div>
+
+        <div id="historyListContainer" class="space-y-2 max-h-56 overflow-y-auto pr-1">
+          <p class="text-[11px] text-slate-400 italic text-center py-3">Belum ada riwayat. Klik "Export to PDF" untuk mencatat quotation.</p>
+        </div>
+
+        <div class="flex justify-between items-center pt-1">
+          <button type="button" onclick="copyLatestRowForSheets()" id="btnCopyRowSheets" class="text-[11px] font-semibold text-emerald-700 hover:underline cursor-pointer">
+            Salin Baris Terakhir (Paste ke Sheets)
+          </button>
+          <button type="button" onclick="clearHistory()" class="text-[11px] text-red-600 hover:underline cursor-pointer">
+            Hapus Riwayat
+          </button>
+        </div>
+      </div>
+
+    </form>
+  </aside>
+
+  <!-- GOOGLE SHEETS COLUMN MAPPING & AUTO-SYNC SETUP MODAL -->
+  <div id="sheetsSetupModal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="bg-[#1b3c96] text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold">Pengaturan Kolom &amp; Sync Google Sheets (Recap Penawaran)</h3>
+          <p class="text-[11px] text-blue-200">Target Sheet ID: 11GNEbgl9R0mzyXmk7xsdL38qtHzNtKlfUZ_ng9EZ1Jo</p>
+        </div>
+        <button type="button" onclick="closeSheetsSetupModal()" class="text-white/80 hover:text-white text-lg font-bold px-2 cursor-pointer">&times;</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 text-xs text-slate-700">
+        <!-- Column Order Customizer to Fix Paste Misalignment -->
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <p class="font-bold text-amber-900">1. Urutan Kolom saat Paste / Sync ke Recap Penawaran:</p>
+            <button type="button" onclick="resetColumnMapping()" class="text-[11px] font-semibold text-[#1b3c96] hover:underline cursor-pointer">Reset Default</button>
+          </div>
+          <p class="text-[11px] text-amber-800 leading-relaxed">
+            Jika saat di-paste ke Google Sheets posisi kolom bergeser atau tercampur, sesuaikan urutan field di bawah ini agar persis sama dengan urutan kolom A, B, C, dst. di sheet <strong>Recap Penawaran</strong> Anda (gunakan <code>EMPTY</code> untuk kolom kosong / rumus):
+          </p>
+          <input type="text" id="inputColumnMapping"
+            class="w-full px-3 py-2 text-[11px] font-mono bg-white border border-amber-300 rounded-lg focus:outline-none focus:border-[#1b3c96]" />
+          <div class="text-[10px] text-slate-600 leading-relaxed">
+            <strong>Kode Field Tersedia:</strong>
+            <code>tanggal</code>, <code>salesName</code>, <code>status</code>, <code>noSurat</code>, <code>customer</code>, <code>machines</code>, <code>totalQty</code>, <code>unitPrice</code>, <code>subtotalList</code>, <code>discountPct</code>, <code>grandTotal</code>, <code>totalNett</code>, <code>ppnAmount</code>, <code>link</code>, <code>note</code>, <code>counting</code>, <code>branchCity</code>, <code>up</code>, <code>emailMob</code>, <code>EMPTY</code>
+          </div>
+        </div>
+
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 space-y-1.5">
+          <p class="font-bold text-[#1b3c96]">2. Auto-Input Langsung via Apps Script (Opsional):</p>
+          <ol class="list-decimal pl-4 space-y-1 text-[11px] leading-relaxed">
+            <li>Buka Google Sheet Anda (<a href="https://docs.google.com/spreadsheets/d/11GNEbgl9R0mzyXmk7xsdL38qtHzNtKlfUZ_ng9EZ1Jo/edit?usp=sharing" target="_blank" rel="noopener" class="underline font-semibold text-[#1b3c96]">klik di sini</a>), lalu klik menu <strong>Extensions &rarr; Apps Script</strong>.</li>
+            <li>Tempel kode di bawah ini, klik <strong>Save</strong> &rarr; <strong>Deploy &rarr; New deployment</strong> (<strong>Web app</strong>, <em>Execute as: Me</em>, <em>Who has access: Anyone</em>).</li>
+            <li>Salin <strong>Web App URL</strong> (<code>/exec</code>) dan tempelkan di bawah.</li>
+          </ol>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="font-bold text-slate-800">Kode Google Apps Script (Untuk Spreadsheet Anda):</label>
+            <button type="button" onclick="copyAppsScriptCode(this)" class="px-2.5 py-1 text-[11px] font-semibold bg-slate-800 text-white hover:bg-slate-700 rounded-md cursor-pointer">
+              Salin Kode Script
+            </button>
+          </div>
+          <textarea id="appsScriptSnippet" readonly rows="8"
+            class="w-full p-2.5 text-[11px] font-mono bg-slate-900 text-emerald-300 rounded-xl border border-slate-700 focus:outline-none">function doPost(e) {
+  var ss = SpreadsheetApp.openById("11GNEbgl9R0mzyXmk7xsdL38qtHzNtKlfUZ_ng9EZ1Jo");
+  var sheet = ss.getSheets()[0];
+  var data = JSON.parse(e.postData.contents);
+  
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow([
+      "Tanggal", "Sales", "Status", "No.Penawaran",
+      "Nama PT./CV", "Nama Barang", "Jumlah", "Harga",
+      "SUB TOTAL", "Disc", "Total Harga", "Link", "Note", "Counting"
+    ]);
+  }
+  
+  sheet.appendRow(data.orderedRow || [
+    data.tanggal, data.salesName, data.status, data.noSurat,
+    data.customer, data.machines, data.totalQty, data.unitPrice,
+    data.subtotalList, data.discountPct, data.grandTotal, "", data.note, 1
+  ]);
+  
+  return ContentService.createTextOutput(JSON.stringify({ status: "success" }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</textarea>
+        </div>
+
+        <div class="space-y-2">
+          <div>
+            <label for="inputSheetsWebhookUrl" class="block font-bold text-slate-800 mb-1">Google Apps Script Web App URL:</label>
+            <input type="url" id="inputSheetsWebhookUrl" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+              class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-[#1b3c96]" />
+          </div>
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+            <input type="checkbox" id="inputAutoDownloadCsv"
+              class="w-4 h-4 rounded text-[#1b3c96] border-slate-300" />
+            <span class="text-[11px] font-medium text-slate-700">Juga download file CSV cadangan ke komputer setiap kali Export to PDF</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button type="button" onclick="closeSheetsSetupModal()" class="px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-200 rounded-lg cursor-pointer">
+          Batal
+        </button>
+        <button type="button" onclick="saveSheetsSettings()" class="px-4 py-2 text-xs font-bold bg-[#1b3c96] text-white hover:bg-blue-900 rounded-lg shadow cursor-pointer">
+          Simpan Koneksi Sheets
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL: LIVE A4 DOCUMENT PREVIEW -->
+  <main class="preview-wrapper flex-1 p-4 sm:p-8 overflow-x-auto flex flex-col items-center">
+    <!-- A4 Boundary Status Bar -->
+    <div class="no-print w-[210mm] flex items-center justify-between mb-2 px-1 text-xs">
+      <span class="font-semibold text-slate-500 flex items-center gap-1.5">
+        <span class="inline-block w-2 h-2 rounded-full bg-[#1b3c96]"></span>
+        Pratinjau Kertas A4 (210 mm &times; 297 mm)
+      </span>
+      <span id="a4FitBadge" class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+        1 Halaman A4
+      </span>
+    </div>
+
+    <div id="a4PagesContainer" class="flex flex-col items-center"></div>
+  </main>
+
+  <script>
+    // MASEMA Branch Offices Directory
+    const MASEMA_BRANCHES = {
+      JAKARTA: {
+        city: "Jakarta",
+        phone: "(021) 2233 8899",
+        addr1: "Pergudangan Pantai Indah Kapuk, Sentra Industri Terpadu I & II",
+        addr2: "Blok D2 No. 1 Kec. Penjaringan Kel. Kamal Jakarta Utara 14470"
+      },
+      SURABAYA: {
+        city: "Surabaya",
+        phone: "(+6231) 99146322",
+        addr1: "Margomulyo Jaya Jl. Sentong Asri no. 18, Bibis, Kec. Tandes,",
+        addr2: "Kel. Balongsari, Surabaya, Jawa Timur 60186"
+      },
+      SEMARANG: {
+        city: "Semarang",
+        phone: "024-70046004",
+        addr1: "Jln Raya Nasional Semarang Kendal KM 10, Tugurejo,",
+        addr2: "Semarang Barat, Kota Semarang.Solo, Jawa Tengah 57731"
+      }
+    };
+
+    // Comprehensive Masema Pricelist & Specifications Database (Bakery & Packaging 2024)
+    const MASEMA_CATALOG = [
+      // MIXER SERIES
+      {
+        model: "MSB-B10",
+        name: "Planetary Mixer 10 Liter (Gear)",
+        price: 7507000,
+        specs: "Bowl Capacity: 10L | Flour Capacity: 1 - 2.5 Kg\nPower / Voltage: 0.37 kW / 220V / 50Hz\nAttachments: Wire Whip, Dough Hook, Flat Beater"
+      },
+      {
+        model: "MSB-B20",
+        name: "Planetary Mixer 20 Liter (Gear)",
+        price: 9566000,
+        specs: "Bowl Capacity: 20L | Flour Capacity: 2 - 5 Kg\nPower / Voltage: 0.75 kW / 220V / 50Hz\nSystem: Gear Drive | Attachments: Whip, Hook, Beater"
+      },
+      {
+        model: "MSB-B20L",
+        name: "Planetary Mixer 20 Liter (Belt)",
+        price: 13471000,
+        specs: "Bowl Capacity: 20L | Flour Capacity: 2 - 5 Kg\nPower / Voltage: 0.75 kW / 220V / 50Hz\nSystem: Heavy-Duty Belt Drive"
+      },
+      {
+        model: "MSB-B30",
+        name: "Planetary Mixer 30 Liter (Gear)",
+        price: 11244000,
+        specs: "Bowl Capacity: 30L | Flour Capacity: 3 - 7.5 Kg\nDimension: 710 x 670 x 1.270 mm | Weight: 90 Kg\nPower / Voltage: 1.5 kW / 220V / 50Hz"
+      },
+      {
+        model: "MSB-B30L",
+        name: "Planetary Mixer 30 Liter (Belt)",
+        price: 15460000,
+        specs: "Bowl Capacity: 30L | Flour Capacity: 3 - 7.5 Kg\nPower / Voltage: 1.5 kW / 220V / 50Hz\nSystem: Heavy-Duty Belt Drive"
+      },
+      {
+        model: "MSB-B40L",
+        name: "Planetary Mixer 40 Liter (Belt)",
+        price: 31315000,
+        specs: "Bowl Capacity: 40L | Flour Capacity: 4 - 10 Kg\nPower / Voltage: 1.5 - 2.2 kW / 220V-380V / 50Hz\nSystem: Heavy-Duty Belt Drive"
+      },
+      {
+        model: "MSB-B60L",
+        name: "Planetary Mixer 60 Liter (Belt)",
+        price: 62158000,
+        specs: "Bowl Capacity: 60L | Flour Capacity: 6 - 15 Kg\nPower / Voltage: 3 kW / 380V / 50Hz\nSystem: Heavy-Duty Belt Drive"
+      },
+      {
+        model: "MSB-B100L",
+        name: "Planetary Mixer 100 Liter (Belt)",
+        price: 140603000,
+        specs: "Bowl Capacity: 100L | Flour Capacity: 10 - 25 Kg\nDimension: 1.300 x 840 x 1.750 mm | Weight: 580 Kg\nPower / Voltage: 5 kW / 380V / 50Hz"
+      },
+      {
+        model: "MSB-S10",
+        name: "Spiral Mixer 10 Liter",
+        price: 9715000,
+        specs: "Bowl Capacity: 10L | Dough: 6 Kg | Flour: 3.6 Kg\nDimension: 550 x 340 x 530 mm | Weight: 48 Kg\nPower / Voltage: 0.75 kW / 220V / 50Hz"
+      },
+      {
+        model: "MSB-S20",
+        name: "Spiral Mixer 20 Liter",
+        price: 11185000,
+        specs: "Bowl Capacity: 20L | Dough: 12 Kg | Flour: 6 Kg\nDimension: 730 x 390 x 900 mm | Weight: 90 Kg\nPower / Voltage: 1.5 kW / 220V / 50Hz"
+      },
+      {
+        model: "MSB-S30",
+        name: "Spiral Mixer 30 Liter",
+        price: 12219000,
+        specs: "Bowl Capacity: 30L | Dough: 18 Kg | Flour: 9 Kg\nDimension: 750 x 435 x 900 mm | Weight: 100 Kg\nPower / Voltage: 1.5 kW / 220V / 50Hz"
+      },
+      {
+        model: "MSB-S60",
+        name: "Spiral Mixer 60 Liter",
+        price: 24665000,
+        specs: "Bowl Capacity: 60L | Dough: 35 Kg | Flour: 20 Kg\nPower / Voltage: 2.2 - 3 kW / 220V-380V / 50Hz\nMaterial: Stainless Steel Bowl & Spiral Hook"
+      },
+      {
+        model: "MSB-SJ50",
+        name: "Luxury Spiral Mixer 50 Kg (Model Baru)",
+        price: 86743000,
+        specs: "Flour Capacity: 50 Kg | Double Speed & Double Direction\nDimension: 1.120 x 800 x 1.380 mm | Weight: 430 Kg\nPower / Voltage: 6.8 kW / 380V / 50Hz | SS #201 Bowl"
+      },
+      {
+        model: "MSB-JK100HG",
+        name: "Cooking Mixer 100 Liter (Double Jacket)",
+        price: 107952000,
+        specs: "Bowl Volume: 100L | Heating System: Gas Oil Jacket\nMaterial: Food Grade Stainless Steel\nAgitator: Planetary Scraper Mixing"
+      },
+      {
+        model: "MSB-JK200HG",
+        name: "Cooking Mixer 200 Liter (Double Jacket)",
+        price: 121212000,
+        specs: "Bowl Volume: 200L | Heating System: Gas Oil Jacket\nMaterial: Food Grade Stainless Steel\nAgitator: Planetary Scraper Mixing"
+      },
+
+      // PROOFER & DIVIDER SERIES
+      {
+        model: "MSB-P16",
+        name: "Standar Dough Proofer 16 Tray (Panel Analog)",
+        price: 7518000,
+        specs: "Capacity: 16 Tray (40 x 60 cm)\nDimension: 500 x 770 x 1.980 mm\nVoltage / Power: 220V / 50Hz / 2.6 kW"
+      },
+      {
+        model: "MSB-P32",
+        name: "Standar Dough Proofer 32 Tray (Panel Analog)",
+        price: 10935000,
+        specs: "Capacity: 32 Tray (40 x 60 cm)\nDimension: 1.000 x 820 x 1.980 mm\nVoltage / Power: 220V / 50Hz / 3.2 kW"
+      },
+      {
+        model: "MSB-P16D",
+        name: "Standar Dough Proofer 16 Tray (Panel Digital)",
+        price: 10935000,
+        specs: "Capacity: 16 Tray (40 x 60 cm) | Digital Control\nDimension: 500 x 770 x 1.980 mm\nVoltage / Power: 220V / 50Hz / 2.6 kW"
+      },
+      {
+        model: "MSB-P32D",
+        name: "Standar Dough Proofer 32 Tray (Panel Digital)",
+        price: 14352000,
+        specs: "Capacity: 32 Tray (40 x 60 cm) | Digital Control\nDimension: 1.000 x 820 x 1.980 mm\nVoltage / Power: 220V / 50Hz / 3.2 kW"
+      },
+      {
+        model: "MSP-P18LE",
+        name: "Luxury Proofer 18 Tray",
+        price: 41600000,
+        specs: "Capacity: 18 Tray | Machine Weight: 100 Kg\nDimension: 1.025 x 600 x 2.110 mm\nVoltage / Power: 220V / 50Hz / 2.0 kW"
+      },
+      {
+        model: "MSB-FX-256XJ",
+        name: "Fermenting Room Steam Generator",
+        price: 47840000,
+        specs: "Room Volume: Suitable for 8 - 10 m2 (8 Trolleys / 256 Trays)\nDimension: 900 x 290 x 1.680 mm | Weight: 80 Kg\nVoltage / Power: 380V / 50Hz / 9.9 kW"
+      },
+      {
+        model: "MSB-D36",
+        name: "Electric Dough Divider 36 Pcs",
+        price: 25971000,
+        specs: "Division: 36 Pcs | Dough Weight Range: 30 - 180 gr\nDimension: 410 x 520 x 1.240 mm | Weight: 180 Kg\nPower / Voltage: 0.75 kW / 220V / 50Hz"
+      },
+      {
+        model: "MSB-DS520P",
+        name: "Table Top Dough Sheeter 520mm",
+        price: 49602000,
+        specs: "Belt Size: 500 x 2.000 mm | Max Dough: 5.0 Kg\nExpanded Size: 2.750 x 1.282 mm | Weight: 190 Kg\nVoltage: 220V / 380V / 50Hz"
+      },
+
+      // OVEN SERIES
+      {
+        model: "MSY-20SS",
+        name: "Standar Gas Food Oven 1 Deck 2 Tray",
+        price: 9995000,
+        specs: "Kapasitas: 1 Deck 2 Tray (Included 2 Tray 40 x 60 cm)\nGas Pressure: 2.8 Kpa (LPG) | Temp: 0~300°C\nDimension: 1.200 x 825 x 545 mm | Weight: 90 Kg"
+      },
+      {
+        model: "MSY-40SS",
+        name: "Standar Gas Food Oven 2 Deck 4 Tray",
+        price: 19762000,
+        specs: "Kapasitas: 2 Deck 4 Tray (Included 4 Tray 40 x 60 cm)\nGas Pressure: 2.8 Kpa (LPG) | Power: 150W / 220V\nDimension: 1.200 x 825 x 1.145 mm | Weight: 150 Kg"
+      },
+      {
+        model: "MSY-60SS",
+        name: "Standar Gas Food Oven 3 Deck 6 Tray",
+        price: 29418000,
+        specs: "Kapasitas: 3 Deck 6 Tray (Ukuran Tray: 40 x 60 cm)\nDaya Listrik / Tegangan: 225 Watt / 220V / 50Hz\nDimensi Mesin: 1.200 x 825 x 1.615 mm | Berat: 220 Kg"
+      },
+      {
+        model: "MSY-90SS",
+        name: "Standar Gas Food Oven 3 Deck 9 Tray",
+        price: 44697000,
+        specs: "Kapasitas: 3 Deck 9 Tray (Included 9 Tray 40 x 60 cm)\nGas Pressure: 2.8 Kpa (LPG) | Power: 225W / 220V\nDimension: 1.620 x 825 x 1.650 mm | Weight: 350 Kg"
+      },
+      {
+        model: "MSB-20LSS",
+        name: "Modern Gas Food Oven 1 Deck 2 Tray",
+        price: 35379000,
+        specs: "Kapasitas: 1 Deck 2 Tray (40 x 60 cm) | LPG: 0.72 Kg/Jam\nPower / Voltage: 75 Watt / 220V / 50Hz\nDimension: 1.360 x 1.130 x 1.020 mm | Weight: 216 Kg"
+      },
+      {
+        model: "MSB-60LSS",
+        name: "Modern Gas Food Oven 3 Deck 6 Tray",
+        price: 98180000,
+        specs: "Kapasitas: 3 Deck 6 Tray (40 x 60 cm) | LPG: 2.16 Kg/Jam\nPower / Voltage: 200 Watt / 220V / 50Hz\nDimension: 1.360 x 1.130 x 1.750 mm | Weight: 600 Kg"
+      },
+      {
+        model: "MSB-C5Q",
+        name: "Gas Convection Oven 5 Tray (Analog & Digital)",
+        price: 47157000,
+        specs: "Capacity: 5 Tray (40 x 60 cm) | With Steam Function\nDimension: 1.480 x 1.070 x 960 mm | Weight: 190 Kg\nPower / Voltage: 0.55 kW / 220V / 50Hz"
+      },
+      {
+        model: "MSB-C10Q",
+        name: "Gas Convection Oven 10 Tray (Analog & Digital)",
+        price: 60458000,
+        specs: "Capacity: 10 Tray (40 x 60 cm) | With Steam Function\nDimension: 1.480 x 1.070 x 1.580 mm | Weight: 315 Kg\nPower / Voltage: 1.1 kW / 220V / 50Hz"
+      },
+      {
+        model: "MSY-16Q",
+        name: "Gas Hot Air Rotary Furnace 16 Tray",
+        price: 214926000,
+        specs: "Capacity: 16 Trays (600x400mm) | Free 1 Trolley\nBurner: Olympia (Japan) | Steaming Function\nPower: 3.3 - 4.5 kW / 220V | Weight: 1.600 Kg"
+      },
+      {
+        model: "MSY-32Q",
+        name: "Gas Hot Air Rotary Furnace 32 Tray",
+        price: 233615000,
+        specs: "Capacity: 32 Trays (600x400mm) | Free 2 Trolleys\nBurner: Olympia (Japan) | Schneider & Omron Components\nPower: 3.3 - 4.5 kW / 380V | Weight: 1.800 Kg"
+      },
+      {
+        model: "MSY-64Q",
+        name: "Gas Hot Air Rotary Furnace 64 Tray",
+        price: 392472000,
+        specs: "Capacity: 64 Trays (600x400mm) | Free 4 Trolleys\nBurner: Olympia (Japan) | Steaming Function\nPower: 5.5 kW / 380V / 50Hz | Weight: 2.500 Kg"
+      },
+
+      // COOKIES, CAKE, ENCRUSTING & PRODUCTION LINE SERIES
+      {
+        model: "MSB-189",
+        name: "Automatic Cookies & Cake Depositor Machine",
+        price: 277440000,
+        specs: "Max Prod. Cap: 50 - 80 Kg/Hr (Cookies) / 80 - 100 Kg/Hr (Cake)\nNozzles: 8 - 10 Nozzles | Tray: 400x600 / 460x720 mm\nDimension: 1.500 x 1.000 x 1.400 mm | Power: 2 kW / 220V"
+      },
+      {
+        model: "MSB-ME60",
+        name: "Small Encrusting Machine",
+        price: 213300000,
+        specs: "Max Prod. Cap: 4.200 Pcs/Hr | Nozzle: 20 - 40 mm\nDimension: 600 x 700 x 1.740 mm\nPower / Voltage: 1.400 Watt / 220V / 50Hz"
+      },
+      {
+        model: "MSB-208LY",
+        name: "Two Hoppers Encrusting Machine",
+        price: 261648000,
+        specs: "Max Prod. Cap: 6.000 Pcs/Hr | Product Weight: 10 - 200 gr\nHopper Capacity: 15L x 2 | Weight: 385 Kg\nPower / Voltage: 3.4 kW / 220V / 50Hz"
+      },
+      {
+        model: "MSB-ZL182",
+        name: "Breadline Machine",
+        price: 545100000,
+        specs: "Max Prod. Cap: 7.000 Pcs/Hr | 3 Phase Motor\nDimension: 1.500 x 5.570 x 1.800 mm\nPower / Voltage: 8.36 kW / 220V"
+      },
+      {
+        model: "MSB-UC302",
+        name: "Ultrasonic Cake Cutting Machine",
+        price: 529526000,
+        specs: "Ultrasonic Frequency: 20 kHz | Fast Speed: 2.5s\nDimension: 1.800 x 1.050 x 1.600 mm | Weight: 600 Kg\nPower / Voltage: 1.5 kW / Single Phase (220V)"
+      },
+
+      // PACKAGING SERIES (MASEMA PACK 2024)
+      {
+        model: "MSP-H185-3s",
+        name: "Horizontal Packaging Machine 400 Roll Atas",
+        price: 156892000,
+        specs: "Film Width Max: 400 mm (Roll Atas)\nSystem: Horizontal Flow Wrap Packaging\nFranco Jakarta (Excl. Instalasi)"
+      },
+      {
+        model: "MSP-V420K",
+        name: "Vertical Packaging Machine (Single Belt)",
+        price: 262528000,
+        specs: "Film Width Max: 420 mm | Single Belt Drive\nSystem: Vertical Form Fill Seal (VFFS)\nFranco Jakarta (Excl. Instalasi)"
+      }
+    ];
+
+    // Start with empty items so preview displays "-" until selected/added
+    let quoteItems = [];
+
+    // Utility: Escape HTML characters safely
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // Utility: Format number into Indonesian Rupiah currency
+    function formatRupiah(amount) {
+      const num = Math.round(Number(amount) || 0);
+      return "Rp " + num.toLocaleString("id-ID");
+    }
+
+    // Populate and filter the Masema catalog dropdown
+    function populateCatalogDropdown(filterText = "") {
+      const select = document.getElementById("catalogSelect");
+      if (!select) return;
+      const query = filterText.trim().toLowerCase();
+      const filtered = MASEMA_CATALOG.filter((item) => {
+        if (!query) return true;
+        return (
+          item.model.toLowerCase().includes(query) ||
+          item.name.toLowerCase().includes(query) ||
+          item.specs.toLowerCase().includes(query)
+        );
+      });
+
+      select.innerHTML =
+        `<option value="">-- Klik untuk pilih mesin (${filtered.length} model) --</option>` +
+        filtered
+          .map((item) => {
+            const origIdx = MASEMA_CATALOG.indexOf(item);
+            return `<option value="${origIdx}">${escapeHtml(item.model)} — ${escapeHtml(item.name)} (${formatRupiah(item.price)})</option>`;
+          })
+          .join("");
+    }
+
+    function filterCatalogDropdown() {
+      const query = document.getElementById("catalogSearch")?.value || "";
+      populateCatalogDropdown(query);
+    }
+
+    // Automatically insert selected machine & specs into quoteItems and update preview immediately
+    function quickInsertFromCatalog() {
+      const select = document.getElementById("catalogSelect");
+      if (!select || select.value === "") return;
+      const idx = parseInt(select.value, 10);
+      const item = MASEMA_CATALOG[idx];
+      if (!item) return;
+
+      quoteItems.push({
+        model: item.model,
+        name: item.name,
+        qty: 1,
+        price: item.price,
+        specs: item.specs
+      });
+
+      select.value = "";
+      renderItemsForm();
+      renderPreview();
+      saveFormDraft();
+    }
+
+    // Add a blank manual machine entry
+    function addItem() {
+      quoteItems.push({
+        model: "",
+        name: "",
+        qty: 1,
+        price: 0,
+        specs: ""
+      });
+      renderItemsForm();
+      renderPreview();
+      saveFormDraft();
+    }
+
+    function updateItemField(idx, field, value) {
+      if (!quoteItems[idx]) return;
+      if (field === "qty") {
+        quoteItems[idx].qty = Math.max(1, parseInt(value, 10) || 1);
+      } else if (field === "price") {
+        quoteItems[idx].price = Math.max(0, parseFloat(value) || 0);
+      } else {
+        quoteItems[idx][field] = value;
+      }
+      renderPreview();
+      saveFormDraft();
+    }
+
+    // Remove a machine entry
+    function removeItem(idx) {
+      quoteItems.splice(idx, 1);
+      renderItemsForm();
+      renderPreview();
+      saveFormDraft();
+    }
+
+    // Render editable machine cards inside Section 3
+    function renderItemsForm() {
+      const container = document.getElementById("itemsFormContainer");
+      if (!container) return;
+
+      if (quoteItems.length === 0) {
+        container.innerHTML = `<p class="text-[11px] text-slate-400 italic text-center py-2.5 bg-white rounded-lg border border-dashed border-slate-300">Belum ada mesin ditambahkan. Pilih dari katalog di atas atau klik "+ Tambah Manual".</p>`;
+        return;
+      }
+
+      container.innerHTML = quoteItems
+        .map(
+          (item, idx) => `
+          <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-2xs space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-[#1b3c96]">Item #${idx + 1}</span>
+              <button type="button" onclick="removeItem(${idx})" class="text-[11px] font-semibold text-red-600 hover:underline cursor-pointer">Hapus</button>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Model</label>
+                <input type="text" value="${escapeHtml(item.model)}" oninput="updateItemField(${idx}, 'model', this.value)" placeholder="MSY-60SS"
+                  class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded-md focus:outline-none focus:border-[#1b3c96]" />
+              </div>
+              <div class="col-span-2">
+                <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Nama Mesin</label>
+                <input type="text" value="${escapeHtml(item.name)}" oninput="updateItemField(${idx}, 'name', this.value)" placeholder="Nama mesin..."
+                  class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded-md focus:outline-none focus:border-[#1b3c96]" />
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Qty (Unit)</label>
+                <input type="number" min="1" value="${item.qty}" oninput="updateItemField(${idx}, 'qty', this.value)"
+                  class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded-md focus:outline-none focus:border-[#1b3c96]" />
+              </div>
+              <div class="col-span-2">
+                <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Harga Satuan Pricelist (Rp)</label>
+                <input type="number" min="0" step="1000" value="${item.price}" oninput="updateItemField(${idx}, 'price', this.value)"
+                  class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded-md focus:outline-none focus:border-[#1b3c96]" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Spesifikasi (1 baris = 1 poin)</label>
+              <textarea rows="3" oninput="updateItemField(${idx}, 'specs', this.value)" placeholder="Tulis spesifikasi mesin..."
+                class="w-full px-2 py-1.5 text-[11px] border border-slate-300 rounded-md focus:outline-none focus:border-[#1b3c96]">${escapeHtml(item.specs)}</textarea>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    // Handle Sales / PIC dropdown preset selection
+    function handleSalesChange() {
+      const val = document.getElementById("selectSalesPreset")?.value || "";
+      const customWrapper = document.getElementById("customSalesNameWrapper");
+      const nameInput = document.getElementById("inputSalesName");
+      const phoneInput = document.getElementById("inputSalesPhone");
+
+      if (val === "CUSTOM") {
+        customWrapper.classList.remove("hidden");
+        nameInput.value = "";
+        phoneInput.value = "";
+        nameInput.focus();
+      } else if (val.includes("|")) {
+        customWrapper.classList.add("hidden");
+        const [salesName, salesPhone] = val.split("|");
+        nameInput.value = salesName || "";
+        phoneInput.value = salesPhone || "";
+      } else {
+        customWrapper.classList.add("hidden");
+        nameInput.value = "";
+        phoneInput.value = "";
+      }
+      renderPreview();
+      saveFormDraft();
+    }
+
+    // Clear all saved history entries
+    function clearHistory() {
+      localStorage.removeItem(HISTORY_STORAGE_KEY);
+      renderHistoryList();
+    }
+
+    // Master Logo Upload & Persistence
+    function handleMasterLogoUpload(event) {
+      const file = event.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const dataUrl = e.target?.result;
+        if (typeof dataUrl === "string") {
+          try {
+            localStorage.setItem(MASTER_LOGO_STORAGE_KEY, dataUrl);
+          } catch (err) {}
+          loadSavedMasterLogo();
+          renderPreview();
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function loadSavedMasterLogo() {
+      const banner = document.getElementById("logoStatusBanner");
+      let saved = null;
+      try {
+        saved = localStorage.getItem(MASTER_LOGO_STORAGE_KEY);
+      } catch (e) {}
+      if (banner) {
+        if (saved) {
+          banner.classList.remove("hidden");
+        } else {
+          banner.classList.add("hidden");
+        }
+      }
+    }
+
+    function resetMasterLogo() {
+      try {
+        localStorage.removeItem(MASTER_LOGO_STORAGE_KEY);
+      } catch (e) {}
+      const input = document.getElementById("masterLogoInput");
+      if (input) input.value = "";
+      loadSavedMasterLogo();
+      renderPreview();
+    }
+
+    const HISTORY_STORAGE_KEY = "masema_quotation_history_v1";
+    const MASTER_LOGO_STORAGE_KEY = "masema_master_logo_data_v1";
+    const FORM_DRAFT_STORAGE_KEY = "masema_form_draft_v1";
+    const COLUMN_MAPPING_STORAGE_KEY = "masema_sheets_column_mapping_v2";
+    const SHEETS_WEBHOOK_STORAGE_KEY = "masema_sheets_webhook_url_v1";
+    const AUTO_CSV_STORAGE_KEY = "masema_auto_download_csv_v1";
+    const TARGET_SPREADSHEET_ID = "11GNEbgl9R0mzyXmk7xsdL38qtHzNtKlfUZ_ng9EZ1Jo";
+
+    // Exact 14-column layout of Recap Penawaran sheet (A through N):
+    // Tanggal | Sales | Status | No.Penawaran | Nama PT./CV | Nama Barang | Jumlah | Harga | SUB TOTAL | Disc | Total Harga | Link | Note | Counting
+    const DEFAULT_COLUMN_MAPPING = [
+      "tanggal", "salesName", "status", "noSurat",
+      "customer", "machines", "totalQty", "unitPrice",
+      "subtotalList", "discountPct", "grandTotal",
+      "link", "note", "counting"
+    ];
+
+    function getColumnMapping() {
+      const raw = (localStorage.getItem(COLUMN_MAPPING_STORAGE_KEY) || "").trim();
+      if (!raw) return [...DEFAULT_COLUMN_MAPPING];
+      return raw.split(",").map((s) => s.trim()).filter(Boolean);
+    }
+
+    function buildMappedRowValues(entry) {
+      const items = entry.items || [];
+      const machinesText = items
+        .map((it) => `${it.model ? it.model + " - " : ""}${it.name}${items.length > 1 ? " (" + it.qty + " unit)" : ""}`)
+        .join("; ");
+      const totalQty = items.reduce((sum, it) => sum + (Number(it.qty) || 1), 0);
+      const unitPrice = items.length === 1
+        ? Math.round(Number(items[0].price) || 0)
+        : Math.round(entry.subtotalList || 0);
+      const discFormatted = entry.discountPct ? `${entry.discountPct}%` : "0%";
+      const noteParts = [
+        entry.up && entry.up !== "-" ? `Up: ${entry.up}` : "",
+        entry.emailMob && entry.emailMob !== "-" ? `Kontak: ${entry.emailMob}` : "",
+        entry.includePPN ? "Incl. PPN 11%" : "Excl. PPN 11%",
+        entry.branchCity ? `Cabang ${entry.branchCity}` : ""
+      ].filter(Boolean).join(" | ");
+
+      const fieldMap = {
+        tanggal: entry.tanggal && entry.tanggal !== "-" ? entry.tanggal : new Date().toLocaleDateString("id-ID"),
+        salesName: entry.salesName && entry.salesName !== "-" ? entry.salesName : "",
+        status: "Open",
+        noSurat: entry.noSurat && entry.noSurat !== "-" ? entry.noSurat : "",
+        customer: entry.customer && entry.customer !== "-" ? entry.customer : "",
+        machines: machinesText,
+        totalQty: totalQty || 1,
+        unitPrice: unitPrice,
+        subtotalList: Math.round(entry.subtotalList || 0),
+        discountPct: discFormatted,
+        grandTotal: Math.round(entry.includePPN ? (entry.grandTotal || 0) : (entry.totalNett || 0)),
+        totalNett: Math.round(entry.totalNett || 0),
+        ppnAmount: Math.round(entry.ppnAmount || 0),
+        link: "",
+        note: noteParts,
+        counting: 1,
+        exportedAt: entry.exportedAt || "",
+        branchCity: entry.branchCity || "Jakarta",
+        up: entry.up || "",
+        emailMob: entry.emailMob || "",
+        salesPhone: entry.salesPhone || "",
+        EMPTY: ""
+      };
+
+      return getColumnMapping().map((key) => (key in fieldMap ? fieldMap[key] : ""));
+    }
+
+    // Auto-save pre-filled form draft to localStorage
+    function saveFormDraft() {
+      try {
+        const draft = {
+          branchKey: document.getElementById("selectBranchLocation")?.value || "JAKARTA",
+          tanggal: document.getElementById("inputTanggal")?.value || "",
+          noSurat: document.getElementById("inputNoSurat")?.value || "",
+          customer: document.getElementById("inputCustomer")?.value || "",
+          up: document.getElementById("inputUp")?.value || "",
+          emailMob: document.getElementById("inputEmailMob")?.value || "",
+          perihal: document.getElementById("inputPerihal")?.value || "Penawaran Harga Mesin",
+          discount: document.getElementById("inputDiscount")?.value || "",
+          includePPN: !!document.getElementById("inputIncludePPN")?.checked,
+          pengiriman: document.getElementById("inputPengiriman")?.value || "",
+          pembayaran: document.getElementById("inputPembayaran")?.value || "",
+          garansi: document.getElementById("inputGaransi")?.value || "",
+          salesPreset: document.getElementById("selectSalesPreset")?.value || "",
+          salesName: document.getElementById("inputSalesName")?.value || "",
+          salesPhone: document.getElementById("inputSalesPhone")?.value || "",
+          items: quoteItems
+        };
+        localStorage.setItem(FORM_DRAFT_STORAGE_KEY, JSON.stringify(draft));
+      } catch (e) {}
+    }
+
+    function restoreFormDraft() {
+      try {
+        const raw = localStorage.getItem(FORM_DRAFT_STORAGE_KEY);
+        if (!raw) return;
+        const draft = JSON.parse(raw);
+        if (!draft || typeof draft !== "object") return;
+
+        if (draft.branchKey) document.getElementById("selectBranchLocation").value = draft.branchKey;
+        document.getElementById("inputTanggal").value = draft.tanggal || "";
+        document.getElementById("inputNoSurat").value = draft.noSurat || "";
+        document.getElementById("inputCustomer").value = draft.customer || "";
+        document.getElementById("inputUp").value = draft.up || "";
+        document.getElementById("inputEmailMob").value = draft.emailMob || "";
+        document.getElementById("inputPerihal").value = draft.perihal || "Penawaran Harga Mesin";
+        document.getElementById("inputDiscount").value = draft.discount || "";
+        document.getElementById("inputIncludePPN").checked = draft.includePPN !== false;
+        document.getElementById("inputPengiriman").value = draft.pengiriman || "";
+        document.getElementById("inputPembayaran").value = draft.pembayaran || "";
+        document.getElementById("inputGaransi").value = draft.garansi || "";
+
+        const salesSelect = document.getElementById("selectSalesPreset");
+        const customWrapper = document.getElementById("customSalesNameWrapper");
+        salesSelect.value = draft.salesPreset || "";
+        if (draft.salesPreset === "CUSTOM") {
+          customWrapper.classList.remove("hidden");
+        } else {
+          customWrapper.classList.add("hidden");
+        }
+        document.getElementById("inputSalesName").value = draft.salesName || "";
+        document.getElementById("inputSalesPhone").value = draft.salesPhone || "";
+
+        if (Array.isArray(draft.items)) {
+          quoteItems = draft.items;
+        }
+      } catch (e) {}
+    }
+
+    // Google Sheets Sync Modal & Settings Controls
+    function openSheetsSetupModal() {
+      const modal = document.getElementById("sheetsSetupModal");
+      const mapInput = document.getElementById("inputColumnMapping");
+      const urlInput = document.getElementById("inputSheetsWebhookUrl");
+      const csvCheckbox = document.getElementById("inputAutoDownloadCsv");
+      if (mapInput) mapInput.value = getColumnMapping().join(", ");
+      if (urlInput) urlInput.value = localStorage.getItem(SHEETS_WEBHOOK_STORAGE_KEY) || "";
+      if (csvCheckbox) csvCheckbox.checked = localStorage.getItem(AUTO_CSV_STORAGE_KEY) === "true";
+      if (modal) modal.classList.remove("hidden");
+    }
+
+    function resetColumnMapping() {
+      const mapInput = document.getElementById("inputColumnMapping");
+      if (mapInput) mapInput.value = DEFAULT_COLUMN_MAPPING.join(", ");
+    }
+
+    function closeSheetsSetupModal() {
+      const modal = document.getElementById("sheetsSetupModal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    function copyAppsScriptCode(btn) {
+      const textarea = document.getElementById("appsScriptSnippet");
+      if (!textarea) return;
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+      document.execCommand("copy");
+      if (btn) {
+        const orig = btn.textContent;
+        btn.textContent = "Tersalin!";
+        setTimeout(() => { btn.textContent = orig; }, 1500);
+      }
+    }
+
+    function saveSheetsSettings() {
+      const mapVal = (document.getElementById("inputColumnMapping")?.value || "").trim();
+      const urlVal = (document.getElementById("inputSheetsWebhookUrl")?.value || "").trim();
+      const autoCsv = !!document.getElementById("inputAutoDownloadCsv")?.checked;
+      if (mapVal) {
+        localStorage.setItem(COLUMN_MAPPING_STORAGE_KEY, mapVal);
+      } else {
+        localStorage.removeItem(COLUMN_MAPPING_STORAGE_KEY);
+      }
+      if (urlVal) {
+        localStorage.setItem(SHEETS_WEBHOOK_STORAGE_KEY, urlVal);
+      } else {
+        localStorage.removeItem(SHEETS_WEBHOOK_STORAGE_KEY);
+      }
+      localStorage.setItem(AUTO_CSV_STORAGE_KEY, autoCsv ? "true" : "false");
+      updateSheetsStatusUI();
+      closeSheetsSetupModal();
+    }
+
+    function updateSheetsStatusUI(customMessage = null, stateType = null) {
+      const dot = document.getElementById("sheetsStatusDot");
+      const text = document.getElementById("sheetsStatusText");
+      const savedUrl = localStorage.getItem(SHEETS_WEBHOOK_STORAGE_KEY) || "";
+      if (!dot || !text) return;
+
+      if (customMessage) {
+        text.textContent = customMessage;
+        dot.className = "w-2 h-2 rounded-full shrink-0 " + (
+          stateType === "syncing" ? "bg-blue-500 animate-pulse" :
+          stateType === "error" ? "bg-red-500" : "bg-emerald-600"
+        );
+        return;
+      }
+
+      if (savedUrl) {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-600 shrink-0";
+        text.textContent = "Google Sheets: Terhubung (Auto-input aktif)";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-amber-500 shrink-0";
+        text.textContent = "Google Sheets: Belum dihubungkan (Klik Sync Sheets)";
+      }
+    }
+
+    // Send exported quotation row automatically to Google Sheets via Apps Script Web App
+    async function pushEntryToGoogleSheets(entry) {
+      const webhookUrl = (localStorage.getItem(SHEETS_WEBHOOK_STORAGE_KEY) || "").trim();
+      if (!webhookUrl) return false;
+
+      const items = entry.items || [];
+      const machinesText = items
+        .map((it) => `${it.model ? it.model + " - " : ""}${it.name}${items.length > 1 ? " (" + it.qty + " unit)" : ""}`)
+        .join("; ");
+      const totalQty = items.reduce((sum, it) => sum + (Number(it.qty) || 1), 0);
+      const unitPrice = items.length === 1
+        ? Math.round(Number(items[0].price) || 0)
+        : Math.round(entry.subtotalList || 0);
+
+      const payload = {
+        spreadsheetId: TARGET_SPREADSHEET_ID,
+        orderedRow: buildMappedRowValues(entry),
+        exportedAt: entry.exportedAt,
+        branchCity: entry.branchCity || "Jakarta",
+        tanggal: entry.tanggal,
+        status: "Open",
+        noSurat: entry.noSurat,
+        customer: entry.customer,
+        up: entry.up,
+        emailMob: entry.emailMob,
+        salesName: entry.salesName,
+        salesPhone: entry.salesPhone,
+        machines: machinesText,
+        totalQty: totalQty || 1,
+        unitPrice: unitPrice,
+        subtotalList: Math.round(entry.subtotalList || 0),
+        discountPct: entry.discountPct ? `${entry.discountPct}%` : "0%",
+        totalNett: Math.round(entry.totalNett || 0),
+        ppnAmount: Math.round(entry.ppnAmount || 0),
+        grandTotal: Math.round(entry.includePPN ? (entry.grandTotal || 0) : (entry.totalNett || 0)),
+        note: [
+          entry.up && entry.up !== "-" ? `Up: ${entry.up}` : "",
+          entry.emailMob && entry.emailMob !== "-" ? `Kontak: ${entry.emailMob}` : "",
+          entry.includePPN ? "Incl. PPN 11%" : "Excl. PPN 11%"
+        ].filter(Boolean).join(" | ")
+      };
+
+      updateSheetsStatusUI("Mengirim data ke Google Sheets...", "syncing");
+      try {
+        await fetch(webhookUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        updateSheetsStatusUI("Terkirim ke Google Sheets (" + new Date().toLocaleTimeString("id-ID") + ")", "ok");
+        return true;
+      } catch (err) {
+        updateSheetsStatusUI("Gagal kirim ke Sheets (Cek URL Webhook)", "error");
+        return false;
+      }
+    }
+
+    // Copy latest quotation row (or current form values if history is empty) as Tab-Separated Values (TSV) for instant paste into Google Sheets
+    function copyLatestRowForSheets() {
+      const history = getQuotationHistory();
+      const btn = document.getElementById("btnCopyRowSheets");
+
+      let targetEntry = history[0];
+      if (!targetEntry) {
+        const totals = calculateTotals();
+        const branchKey = document.getElementById("selectBranchLocation")?.value || "JAKARTA";
+        const branch = MASEMA_BRANCHES[branchKey] || MASEMA_BRANCHES.JAKARTA;
+        targetEntry = {
+          exportedAt: new Date().toLocaleString("id-ID"),
+          branchCity: branch.city,
+          tanggal: document.getElementById("inputTanggal").value.trim() || "-",
+          noSurat: document.getElementById("inputNoSurat").value.trim() || "-",
+          customer: document.getElementById("inputCustomer").value.trim() || "-",
+          up: document.getElementById("inputUp").value.trim() || "-",
+          emailMob: document.getElementById("inputEmailMob").value.trim() || "-",
+          salesName: document.getElementById("inputSalesName").value.trim() || "-",
+          salesPhone: document.getElementById("inputSalesPhone").value.trim() || "-",
+          items: quoteItems,
+          subtotalList: totals.subtotalList,
+          discountPct: totals.discountPct,
+          totalNett: totals.totalNett,
+          ppnAmount: totals.ppnAmount,
+          grandTotal: totals.grandTotal
+        };
+      }
+
+      const tsvRow = buildMappedRowValues(targetEntry)
+        .map((v) => String(v ?? "").replace(/[\t\r\n]+/g, " "))
+        .join("\t");
+
+      const temp = document.createElement("textarea");
+      temp.value = tsvRow;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand("copy");
+      document.body.removeChild(temp);
+
+      if (btn) {
+        const orig = btn.textContent;
+        btn.textContent = "Baris Tersalin! Klik 1x di Kolom A lalu Ctrl+V";
+        setTimeout(() => { btn.textContent = orig; }, 2500);
+      }
+    }
+
+    // Update letterhead contact & address when branch changes
+    function handleBranchChange() {
+      renderPreview();
+      saveFormDraft();
+    }
+
+    // Step 1 CTA: Render and highlight the A4 preview
+    function previewQuotationStep1() {
+      renderPreview();
+      const container = document.getElementById("a4PagesContainer");
+      if (container) {
+        container.scrollIntoView({ behavior: "smooth", block: "start" });
+        const firstSheet = container.querySelector(".a4-sheet");
+        if (firstSheet) {
+          firstSheet.classList.add("ring-4", "ring-[#1b3c96]/30");
+          setTimeout(() => firstSheet.classList.remove("ring-4", "ring-[#1b3c96]/30"), 900);
+        }
+      }
+    }
+
+    // Calculate subtotal, discount, PPN 11%, and grand total
+    function calculateTotals() {
+      const discountInput = parseFloat(document.getElementById("inputDiscount")?.value);
+      const discountPct = isNaN(discountInput) ? 0 : Math.min(100, Math.max(0, discountInput));
+      const includePPN = !!document.getElementById("inputIncludePPN")?.checked;
+
+      const subtotalList = quoteItems.reduce((sum, item) => {
+        const qty = Number(item.qty) || 1;
+        const price = Number(item.price) || 0;
+        return sum + qty * price;
+      }, 0);
+
+      const discountAmount = subtotalList * (discountPct / 100);
+      const totalNett = subtotalList - discountAmount;
+      const ppnAmount = includePPN ? totalNett * 0.11 : 0;
+      const grandTotal = totalNett + ppnAmount;
+
+      return {
+        discountPct,
+        includePPN,
+        subtotalList,
+        discountAmount,
+        totalNett,
+        ppnAmount,
+        grandTotal
+      };
+    }
+
+    // Build reusable MASEMA Letterhead HTML for every A4 page
+    function buildLetterheadHTML(branch, savedLogoDataUrl) {
+      const logoHtml = savedLogoDataUrl
+        ? `<img src="${savedLogoDataUrl}" alt="MASEMA Logo" class="h-[42px] w-auto object-contain mb-1 block" />`
+        : `<svg viewBox="42 66 238 72" class="h-[42px] w-auto mb-1 block" role="img" aria-label="MASEMA Logo">
+            <path fill="#1b3c96" d="M44.5 135 L52.5 69 L68.5 113 L84.5 69 L92.5 135 L85.2 135 L80.1 89.5 L68.5 123 L56.9 89.5 L51.8 135 Z" />
+            <path fill="#1b3c96" fill-rule="evenodd" d="M111.5 69 L92.5 135 L100.3 135 L104.7 119.2 L118.3 119.2 L122.7 135 L130.5 135 Z M111.5 87.5 L106.6 112.4 L116.4 112.4 Z" />
+            <path fill="#1b3c96" d="M162.8 81.2 C159.4 76.6 155.1 74.6 150.2 74.6 C144.2 74.6 140.1 78.3 140.1 83.6 C140.1 88.6 143.5 91.5 151.4 95.3 C160.8 99.8 165.4 104.8 165.4 114.6 C165.4 127.4 156.9 136.2 145.6 136.2 C137.4 136.2 131.2 132.2 127.6 125.6 L133.6 120.8 C136.8 126.2 140.8 129.0 145.8 129.0 C152.7 129.0 157.4 123.6 157.4 115.6 C157.4 109.2 153.6 105.7 145.4 101.7 C136.2 97.2 132.2 92.4 132.2 84.0 C132.2 74.2 139.6 67.6 150.2 67.6 C157.2 67.6 162.8 70.4 167.4 75.8 Z" />
+            <path fill="#1b3c96" d="M172.5 69 L201.5 69 L201.5 76.2 L180.3 76.2 L180.3 97.4 L199.5 97.4 L199.5 104.6 L180.3 104.6 L180.3 127.8 L202.2 127.8 L202.2 135 L172.5 135 Z" />
+            <path fill="#1b3c96" d="M207.5 135 L215.5 69 L231.5 113 L247.5 69 L255.5 135 L248.2 135 L243.1 89.5 L231.5 123 L219.9 89.5 L214.8 135 Z" />
+            <path fill="#1b3c96" fill-rule="evenodd" d="M274.5 69 L255.5 135 L263.3 135 L267.7 119.2 L281.3 119.2 L285.7 135 L293.5 135 Z M274.5 87.5 L269.6 112.4 L279.4 112.4 Z" />
+          </svg>`;
+
+      return `
+        <header class="flex justify-between items-end pb-1.5 gap-4 shrink-0">
+          <div class="flex flex-col items-start shrink-0">
+            ${logoHtml}
+            <div class="text-[#1b3c96] text-[8.5pt] font-bold tracking-[0.4px] leading-none">PT. MAKMUR SEJAHTERA MESINDO</div>
+          </div>
+          <div class="flex flex-col items-end gap-1.5 text-[8.5pt] text-slate-800 leading-tight">
+            <div class="flex items-center gap-2.5">
+              <span class="font-medium">${escapeHtml(branch.phone)}</span>
+              <svg class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.07 21 3 13.93 3 5a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/>
+              </svg>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <span class="font-medium">www.masema.id</span>
+              <svg class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="2" y1="12" x2="22" y2="12"/>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+              </svg>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <div class="text-right leading-[1.28] text-[8pt] whitespace-nowrap">
+                <div>${escapeHtml(branch.addr1)}</div>
+                <div>${escapeHtml(branch.addr2)}</div>
+              </div>
+              <svg class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/>
+              </svg>
+            </div>
+          </div>
+        </header>
+        <div class="split-divider shrink-0">
+          <div class="split-line-left"></div>
+          <div class="split-line-right"></div>
+        </div>
+      `;
+    }
+
+    // Build Table Header HTML
+    function buildTableHeaderHTML() {
+      return `
+        <thead>
+          <tr class="bg-[#1b3c96] text-white">
+            <th class="border border-[#1b3c96] py-1 px-2 text-center w-[30px] font-semibold">No</th>
+            <th class="border border-[#1b3c96] py-1 px-2 text-left font-semibold">Deskripsi Mesin &amp; Spesifikasi</th>
+            <th class="border border-[#1b3c96] py-1 px-1.5 text-center w-[54px] font-semibold">Qty</th>
+            <th class="border border-[#1b3c96] py-1 px-2 text-right w-[114px] font-semibold">Harga Pricelist</th>
+            <th class="border border-[#1b3c96] py-1 px-2 text-right w-[114px] font-semibold">Harga Nett</th>
+          </tr>
+        </thead>
+      `;
+    }
+
+    // Render live multi-page A4 preview on the right side
+    function renderPreview() {
+      const container = document.getElementById("a4PagesContainer");
+      const badge = document.getElementById("a4FitBadge");
+      if (!container) return;
+
+      const branchKey = document.getElementById("selectBranchLocation")?.value || "JAKARTA";
+      const branch = MASEMA_BRANCHES[branchKey] || MASEMA_BRANCHES.JAKARTA;
+      let savedLogo = null;
+      try {
+        savedLogo = localStorage.getItem(MASTER_LOGO_STORAGE_KEY);
+      } catch (e) {}
+
+      const getVal = (id, fallback = "-") => {
+        const trimmed = (document.getElementById(id)?.value || "").trim();
+        return trimmed ? trimmed : fallback;
+      };
+
+      const tanggal = getVal("inputTanggal", "-");
+      const noSurat = getVal("inputNoSurat", "-");
+      const customer = getVal("inputCustomer", "-");
+      const up = getVal("inputUp", "-");
+      const emailMob = getVal("inputEmailMob", "-");
+      const perihal = getVal("inputPerihal", "Penawaran Harga Mesin");
+
+      const pengiriman = getVal("inputPengiriman", "-");
+      const pembayaran = getVal("inputPembayaran", "-");
+      const garansi = getVal("inputGaransi", "-");
+
+      const salesName = getVal("inputSalesName", "-");
+      const salesPhone = getVal("inputSalesPhone", "-");
+
+      const totals = calculateTotals();
+      const letterheadHTML = buildLetterheadHTML(branch, savedLogo);
+
+      const recipientAndIntroHTML = `
+        <div class="text-[9pt] leading-[1.34] mb-2">
+          <p class="m-0">${escapeHtml(branch.city)}, ${escapeHtml(tanggal)}</p>
+          <p class="m-0 font-bold">NO. ${escapeHtml(noSurat)}</p>
+
+          <p class="mt-2 mb-0">Kepada Yth,</p>
+          <p class="m-0 font-bold">${escapeHtml(customer)}</p>
+
+          <table class="w-full border-collapse mt-0.5 text-[9pt]">
+            <tbody>
+              <tr>
+                <td class="w-[95px] font-semibold py-[1px] align-top">Up</td>
+                <td class="w-[14px] font-semibold py-[1px] align-top">:</td>
+                <td class="font-semibold py-[1px] align-top">${escapeHtml(up)}</td>
+              </tr>
+              <tr>
+                <td class="font-semibold py-[1px] align-top">Email / Mob</td>
+                <td class="font-semibold py-[1px] align-top">:</td>
+                <td class="font-semibold py-[1px] align-top">${escapeHtml(emailMob)}</td>
+              </tr>
+              <tr>
+                <td class="font-semibold py-[1px] align-top">Perihal</td>
+                <td class="font-semibold py-[1px] align-top">:</td>
+                <td class="font-semibold py-[1px] align-top">${escapeHtml(perihal)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="text-[9pt] leading-[1.34] mb-2">
+          <p class="m-0">Dengan Hormat,</p>
+          <p class="m-0">Bersama ini kami ingin memberikan penawaran harga mesin untuk produk yang sedang dibutuhkan di perusahaan Bapak/Ibu, yaitu sebagai berikut :</p>
+        </div>
+      `;
+
+      // Build individual item row HTML strings
+      const itemRowStrings = quoteItems.length === 0
+        ? [`
+            <tr>
+              <td class="border border-slate-300 py-2 px-2 text-center text-slate-400">-</td>
+              <td class="border border-slate-300 py-2 px-2.5 text-slate-400 italic">Belum ada mesin dipilih</td>
+              <td class="border border-slate-300 py-2 px-2 text-center text-slate-400">-</td>
+              <td class="border border-slate-300 py-2 px-2.5 text-right text-slate-400">-</td>
+              <td class="border border-slate-300 py-2 px-2.5 text-right text-slate-400">-</td>
+            </tr>
+          `]
+        : quoteItems.map((item, idx) => {
+            const qty = Number(item.qty) || 1;
+            const unitPrice = Number(item.price) || 0;
+            const rowListTotal = qty * unitPrice;
+            const rowNettTotal = rowListTotal * (1 - totals.discountPct / 100);
+            const titleText = [item.name, item.model ? `(Model: ${item.model})` : ""].filter(Boolean).join(" ") || "-";
+            const specLines = (item.specs || "")
+              .split("\n")
+              .map((line) => line.trim())
+              .filter(Boolean);
+            const specsHtml = specLines.length
+              ? `<ul class="list-disc pl-4 mt-1 space-y-0.5 text-[8.2pt] text-slate-700 leading-[1.3]">${specLines
+                  .map((s) => `<li>${escapeHtml(s)}</li>`)
+                  .join("")}</ul>`
+              : "";
+
+            return `
+              <tr>
+                <td class="border border-slate-300 py-1 px-2 text-center align-top">${idx + 1}</td>
+                <td class="border border-slate-300 py-1 px-2 align-top">
+                  <div class="font-bold text-slate-900 leading-[1.25]">${escapeHtml(titleText)}</div>
+                  ${specsHtml}
+                </td>
+                <td class="border border-slate-300 py-1 px-1.5 text-center align-top whitespace-nowrap">${qty} Unit</td>
+                <td class="border border-slate-300 py-1 px-2 text-right align-top whitespace-nowrap">${formatRupiah(rowListTotal)}</td>
+                <td class="border border-slate-300 py-1 px-2 text-right align-top font-semibold whitespace-nowrap">${formatRupiah(rowNettTotal)}</td>
+              </tr>
+            `;
+          });
+
+      // Summary rows appended at the end of the table
+      let summaryRowsHTML = "";
+      if (quoteItems.length > 0) {
+        const discountRow = totals.discountPct > 0
+          ? `
+            <tr class="bg-slate-50 font-semibold">
+              <td colspan="4" class="border border-slate-300 py-0.5 px-2 text-right">Diskon (${totals.discountPct}%)</td>
+              <td class="border border-slate-300 py-0.5 px-2 text-right text-red-700 whitespace-nowrap">- ${formatRupiah(totals.discountAmount)}</td>
+            </tr>
+          `
+          : "";
+
+        const ppnRows = totals.includePPN
+          ? `
+            <tr class="bg-slate-50 font-semibold">
+              <td colspan="4" class="border border-slate-300 py-0.5 px-2 text-right">Total Harga Nett (Excl. PPN 11%)</td>
+              <td class="border border-slate-300 py-0.5 px-2 text-right whitespace-nowrap">${formatRupiah(totals.totalNett)}</td>
+            </tr>
+            <tr class="bg-slate-50 font-semibold">
+              <td colspan="4" class="border border-slate-300 py-0.5 px-2 text-right">PPN (11%)</td>
+              <td class="border border-slate-300 py-0.5 px-2 text-right whitespace-nowrap">${formatRupiah(totals.ppnAmount)}</td>
+            </tr>
+            <tr class="bg-blue-50 text-[#1b3c96] font-bold text-[9pt]">
+              <td colspan="4" class="border border-[#1b3c96] py-1 px-2 text-right">GRAND TOTAL (Incl. PPN 11%)</td>
+              <td class="border border-[#1b3c96] py-1 px-2 text-right whitespace-nowrap">${formatRupiah(totals.grandTotal)}</td>
+            </tr>
+          `
+          : `
+            <tr class="bg-blue-50 text-[#1b3c96] font-bold text-[9pt]">
+              <td colspan="4" class="border border-[#1b3c96] py-1 px-2 text-right">GRAND TOTAL (Excl. PPN 11%)</td>
+              <td class="border border-[#1b3c96] py-1 px-2 text-right whitespace-nowrap">${formatRupiah(totals.totalNett)}</td>
+            </tr>
+          `;
+
+        summaryRowsHTML = `
+          <tr class="bg-slate-50 font-semibold">
+            <td colspan="4" class="border border-slate-300 py-0.5 px-2 text-right">Subtotal Pricelist</td>
+            <td class="border border-slate-300 py-0.5 px-2 text-right whitespace-nowrap">${formatRupiah(totals.subtotalList)}</td>
+          </tr>
+          ${discountRow}
+          ${ppnRows}
+        `;
+      }
+
+      const ppnNoteText = totals.includePPN
+        ? "***) Harga Franco Jakarta, Semarang dan Surabaya dan Sudah Termasuk PPN 11% pada Grand Total di atas."
+        : "***) Harga Franco Jakarta, Semarang dan Surabaya dan Belum Termasuk PPN 11%.";
+
+      // Terms & Conditions + Closing Signature block (ONLY rendered on the LAST page)
+      const termsAndSignatureHTML = `
+        <div class="text-[8.5pt] leading-[1.32] mb-2">
+          <p class="font-bold text-[#1b3c96] text-[9pt] mb-0.5">Syarat dan Ketentuan :</p>
+          <table class="w-full border-collapse mb-1">
+            <tbody>
+              <tr>
+                <td class="w-[100px] font-semibold py-[0.5px] align-top">Pengiriman</td>
+                <td class="w-[12px] py-[0.5px] align-top">:</td>
+                <td class="py-[0.5px] align-top">${escapeHtml(pengiriman)}</td>
+              </tr>
+              <tr>
+                <td class="font-semibold py-[0.5px] align-top">Pembayaran</td>
+                <td class="py-[0.5px] align-top">:</td>
+                <td class="py-[0.5px] align-top whitespace-pre-line">${escapeHtml(pembayaran)}</td>
+              </tr>
+              <tr>
+                <td class="font-semibold py-[0.5px] align-top">Garansi</td>
+                <td class="py-[0.5px] align-top">:</td>
+                <td class="py-[0.5px] align-top whitespace-pre-line">${escapeHtml(garansi)}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <ul class="list-none p-0 m-0 font-semibold text-[8pt] text-slate-800 space-y-0.5 leading-[1.28]">
+            <li>***) Harga Penawaran Berlaku Selama 2 Minggu, harga dapat berubah sewaktu - waktu.</li>
+            <li>${escapeHtml(ppnNoteText)}</li>
+            <li>***) Untuk pengiriman luar kota, biaya kirim mesin, biaya akomodasi &amp; transportasi teknisi ditanggung oleh customer seluruhnya.</li>
+          </ul>
+        </div>
+
+        <div class="text-[8.5pt] leading-[1.32]">
+          <p class="mb-1.5">Demikianlah surat penawaran ini kami buat. Apabila ada informasi yang kurang jelas silahkan hubungi kami di nomor telepon yang tercantum di bawah ini. Atas perhatian dan kerjasamanya yang baik, kami ucapkan terima kasih.</p>
+          <div>
+            <p class="m-0">Hormat kami ,</p>
+            <div class="h-8"></div>
+            <p class="m-0 font-bold text-[#1b3c96] underline">${escapeHtml(salesName)}</p>
+            <p class="m-0 font-semibold text-slate-800">${escapeHtml(salesPhone)}</p>
+          </div>
+        </div>
+      `;
+
+      // Helper to create an A4 page DOM element
+      function createPageElement(pageIndex, bodyInnerHTML) {
+        const sheet = document.createElement("div");
+        sheet.className = "a4-sheet";
+        sheet.innerHTML = `
+          ${letterheadHTML}
+          <div class="a4-body-content">
+            ${bodyInnerHTML}
+          </div>
+          <footer class="pt-1.5 mt-1 border-t border-slate-200 flex justify-between items-center text-[7.5pt] text-slate-500 shrink-0">
+            <span>PT. Makmur Sejahtera Mesindo — Penawaran Harga Mesin</span>
+            <span class="page-number-label">Page ${pageIndex + 1} of 1</span>
+          </footer>
+        `;
+        return sheet;
+      }
+
+      // Render progressively and paginate cleanly across A4 pages when content exceeds 1 page
+      container.innerHTML = "";
+      let currentPageIdx = 0;
+      let currentRowBucket = [];
+
+      function buildPageBody(pageIdx, rowsArr, includeSummaryAndTerms) {
+        const intro = pageIdx === 0 ? recipientAndIntroHTML : `
+          <div class="text-[8pt] text-slate-500 mb-1.5 flex justify-between">
+            <span>Lampiran Penawaran Harga — <strong>NO. ${escapeHtml(noSurat)}</strong></span>
+            <span>Kepada: <strong>${escapeHtml(customer)}</strong></span>
+          </div>
+        `;
+        const tableBlock = rowsArr.length > 0 || includeSummaryAndTerms
+          ? `
+            <table class="w-full border-collapse text-[8.5pt] mb-2">
+              ${buildTableHeaderHTML()}
+              <tbody>
+                ${rowsArr.join("")}
+                ${includeSummaryAndTerms ? summaryRowsHTML : ""}
+              </tbody>
+            </table>
+          `
+          : "";
+        return `${intro}${tableBlock}${includeSummaryAndTerms ? termsAndSignatureHTML : ""}`;
+      }
+
+      // Place each item row and test if it fits inside the A4 body height
+      for (let i = 0; i < itemRowStrings.length; i++) {
+        const candidateRows = [...currentRowBucket, itemRowStrings[i]];
+        const testSheet = createPageElement(currentPageIdx, buildPageBody(currentPageIdx, candidateRows, false));
+        container.appendChild(testSheet);
+
+        const bodyEl = testSheet.querySelector(".a4-body-content");
+        const overflows = bodyEl && bodyEl.scrollHeight > bodyEl.clientHeight + 1;
+
+        if (overflows && currentRowBucket.length > 0) {
+          // Commit previous bucket as a finished page without Terms & Conditions
+          testSheet.innerHTML = `
+            ${letterheadHTML}
+            <div class="a4-body-content">
+              ${buildPageBody(currentPageIdx, currentRowBucket, false)}
+            </div>
+            <footer class="pt-1.5 mt-1 border-t border-slate-200 flex justify-between items-center text-[7.5pt] text-slate-500 shrink-0">
+              <span>PT. Makmur Sejahtera Mesindo — Penawaran Harga Mesin</span>
+              <span class="page-number-label">Page ${currentPageIdx + 1}</span>
+            </footer>
+          `;
+          currentPageIdx++;
+          currentRowBucket = [itemRowStrings[i]];
+        } else {
+          container.removeChild(testSheet);
+          currentRowBucket = candidateRows;
+        }
+      }
+
+      // Now try placing the final bucket + Summary + Syarat & Ketentuan + Signature on the current page
+      const finalTestSheet = createPageElement(currentPageIdx, buildPageBody(currentPageIdx, currentRowBucket, true));
+      container.appendChild(finalTestSheet);
+      const finalBodyEl = finalTestSheet.querySelector(".a4-body-content");
+
+      if (finalBodyEl && finalBodyEl.scrollHeight > finalBodyEl.clientHeight + 1 && currentRowBucket.length > 0) {
+        // Items fit on current page, move Summary + Syarat & Ketentuan + Signature to the next page (with same header)
+        finalTestSheet.innerHTML = `
+          ${letterheadHTML}
+          <div class="a4-body-content">
+            ${buildPageBody(currentPageIdx, currentRowBucket, false)}
+          </div>
+          <footer class="pt-1.5 mt-1 border-t border-slate-200 flex justify-between items-center text-[7.5pt] text-slate-500 shrink-0">
+            <span>PT. Makmur Sejahtera Mesindo — Penawaran Harga Mesin</span>
+            <span class="page-number-label">Page ${currentPageIdx + 1}</span>
+          </footer>
+        `;
+        currentPageIdx++;
+        const closingPage = createPageElement(currentPageIdx, buildPageBody(currentPageIdx, [], true));
+        container.appendChild(closingPage);
+      }
+
+      // Update "Page X of Y" across all generated pages
+      const allSheets = container.querySelectorAll(".a4-sheet");
+      const totalPages = allSheets.length;
+      allSheets.forEach((sheet, idx) => {
+        const lbl = sheet.querySelector(".page-number-label");
+        if (lbl) lbl.textContent = `Page ${idx + 1} of ${totalPages}`;
+      });
+
+      if (badge) {
+        badge.textContent = totalPages === 1
+          ? "1 Halaman A4"
+          : `${totalPages} Halaman A4 (Header Otomatis & Syarat di Halaman Terakhir)`;
+      }
+    }
+
+    // Retrieve saved quotation history array from localStorage
+    function getQuotationHistory() {
+      try {
+        const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    // Record current quotation into history when exporting to PDF
+    function recordCurrentQuoteToHistory() {
+      const totals = calculateTotals();
+      const branchKey = document.getElementById("selectBranchLocation")?.value || "JAKARTA";
+      const branch = MASEMA_BRANCHES[branchKey] || MASEMA_BRANCHES.JAKARTA;
+      const entry = {
+        id: Date.now(),
+        exportedAt: new Date().toLocaleString("id-ID"),
+        branchKey: branchKey,
+        branchCity: branch.city,
+        tanggal: document.getElementById("inputTanggal").value.trim() || "-",
+        noSurat: document.getElementById("inputNoSurat").value.trim() || "-",
+        customer: document.getElementById("inputCustomer").value.trim() || "-",
+        up: document.getElementById("inputUp").value.trim() || "-",
+        emailMob: document.getElementById("inputEmailMob").value.trim() || "-",
+        perihal: document.getElementById("inputPerihal").value.trim() || "Penawaran Harga Mesin",
+        pengiriman: document.getElementById("inputPengiriman").value.trim() || "",
+        pembayaran: document.getElementById("inputPembayaran").value.trim() || "",
+        garansi: document.getElementById("inputGaransi").value.trim() || "",
+        salesPreset: document.getElementById("selectSalesPreset").value || "",
+        salesName: document.getElementById("inputSalesName").value.trim() || "-",
+        salesPhone: document.getElementById("inputSalesPhone").value.trim() || "-",
+        discountPct: totals.discountPct,
+        includePPN: totals.includePPN,
+        subtotalList: totals.subtotalList,
+        totalNett: totals.totalNett,
+        ppnAmount: totals.ppnAmount,
+        grandTotal: totals.grandTotal,
+        items: JSON.parse(JSON.stringify(quoteItems))
+      };
+
+      const history = getQuotationHistory();
+      history.unshift(entry);
+      localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history));
+      renderHistoryList();
+      return entry;
+    }
+
+    // Render history list in Section 6
+    function renderHistoryList() {
+      const container = document.getElementById("historyListContainer");
+      const countEl = document.getElementById("historyCount");
+      const history = getQuotationHistory();
+
+      if (countEl) countEl.textContent = history.length;
+      if (!container) return;
+
+      if (history.length === 0) {
+        container.innerHTML = `<p class="text-[11px] text-slate-400 italic text-center py-3">Belum ada riwayat. Klik "Export to PDF" untuk mencatat quotation.</p>`;
+        return;
+      }
+
+      container.innerHTML = history.map((entry, idx) => {
+        const itemSummary = (entry.items || [])
+          .map((it) => `${it.qty}x ${it.model || it.name}`)
+          .join(", ") || "Tanpa item";
+
+        return `
+          <div class="bg-white p-2.5 rounded-lg border border-slate-200 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="font-bold text-slate-800 truncate">${escapeHtml(entry.noSurat)} — ${escapeHtml(entry.customer)}</div>
+              <div class="text-[10px] text-slate-500 truncate">${escapeHtml(itemSummary)}</div>
+              <div class="text-[10px] text-[#1b3c96] font-semibold mt-0.5">
+                Total: ${formatRupiah(entry.grandTotal)} • Sales: ${escapeHtml(entry.salesName)}
+              </div>
+            </div>
+            <button type="button" onclick="loadHistoryEntry(${idx})"
+              class="px-2.5 py-1 text-[11px] font-semibold bg-blue-50 text-[#1b3c96] hover:bg-blue-100 rounded-md shrink-0 cursor-pointer">
+              Buka
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Reset form back to clean "-" defaults
+    function resetForm() {
+      document.getElementById("selectBranchLocation").value = "JAKARTA";
+      document.getElementById("inputTanggal").value = "";
+      document.getElementById("inputNoSurat").value = "";
+      document.getElementById("inputCustomer").value = "";
+      document.getElementById("inputUp").value = "";
+      document.getElementById("inputEmailMob").value = "";
+      document.getElementById("inputPerihal").value = "Penawaran Harga Mesin";
+      document.getElementById("inputDiscount").value = "";
+      document.getElementById("inputIncludePPN").checked = true;
+      document.getElementById("inputPengiriman").value = "";
+      document.getElementById("inputPembayaran").value = "";
+      document.getElementById("inputGaransi").value = "";
+      document.getElementById("selectSalesPreset").value = "";
+      document.getElementById("customSalesNameWrapper").classList.add("hidden");
+      document.getElementById("inputSalesName").value = "";
+      document.getElementById("inputSalesPhone").value = "";
+      quoteItems = [];
+      localStorage.removeItem(FORM_DRAFT_STORAGE_KEY);
+      renderItemsForm();
+      renderPreview();
+    }
+
+    // Load a saved history entry back into the form
+    function loadHistoryEntry(idx) {
+      const history = getQuotationHistory();
+      const entry = history[idx];
+      if (!entry) return;
+
+      document.getElementById("selectBranchLocation").value = entry.branchKey || "JAKARTA";
+      document.getElementById("inputTanggal").value = entry.tanggal === "-" ? "" : entry.tanggal;
+      document.getElementById("inputNoSurat").value = entry.noSurat === "-" ? "" : entry.noSurat;
+      document.getElementById("inputCustomer").value = entry.customer === "-" ? "" : entry.customer;
+      document.getElementById("inputUp").value = entry.up === "-" ? "" : entry.up;
+      document.getElementById("inputEmailMob").value = entry.emailMob === "-" ? "" : entry.emailMob;
+      document.getElementById("inputPerihal").value = entry.perihal || "Penawaran Harga Mesin";
+      document.getElementById("inputDiscount").value = entry.discountPct || "";
+      document.getElementById("inputIncludePPN").checked = !!entry.includePPN;
+      document.getElementById("inputPengiriman").value = entry.pengiriman || "";
+      document.getElementById("inputPembayaran").value = entry.pembayaran || "";
+      document.getElementById("inputGaransi").value = entry.garansi || "";
+
+      const salesSelect = document.getElementById("selectSalesPreset");
+      const customWrapper = document.getElementById("customSalesNameWrapper");
+      salesSelect.value = entry.salesPreset || "";
+      if (entry.salesPreset === "CUSTOM") {
+        customWrapper.classList.remove("hidden");
+      } else {
+        customWrapper.classList.add("hidden");
+      }
+      document.getElementById("inputSalesName").value = entry.salesName === "-" ? "" : entry.salesName;
+      document.getElementById("inputSalesPhone").value = entry.salesPhone === "-" ? "" : entry.salesPhone;
+
+      quoteItems = JSON.parse(JSON.stringify(entry.items || []));
+      renderItemsForm();
+      renderPreview();
+      saveFormDraft();
+    }
+
+    // Export history to CSV for Excel / Google Sheets reporting (exact Recap Penawaran column order)
+    function exportHistoryToCSV() {
+      const history = getQuotationHistory();
+      if (history.length === 0) return;
+
+      const headers = [
+        "Tanggal",
+        "Sales",
+        "Status",
+        "No.Penawaran",
+        "Nama PT./CV",
+        "Nama Barang",
+        "Jumlah",
+        "Harga",
+        "SUB TOTAL",
+        "Disc",
+        "Total Harga",
+        "Link",
+        "Note",
+        "Counting"
+      ];
+
+      const csvRows = [headers.join(",")];
+      history.forEach((h) => {
+        const mappedValues = buildMappedRowValues(h);
+        const row = mappedValues.map((val) => `"${String(val ?? "").replace(/"/g, '""')}"`);
+        csvRows.push(row.join(","));
+      });
+
+      const blob = new Blob(["\uFEFF" + csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `MASEMA_Quotation_History_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // Step 2 CTA: Update preview, record to history, push to Google Sheets, open clean A4 PDF preview in new tab & trigger print/save PDF
+    function exportToPDF() {
+      renderPreview();
+      const recordedEntry = recordCurrentQuoteToHistory();
+
+      // 1. Automatically push row to Google Sheets if connected
+      pushEntryToGoogleSheets(recordedEntry);
+
+      // 2. Optional automatic CSV download if enabled in Sync Sheets settings
+      if (localStorage.getItem(AUTO_CSV_STORAGE_KEY) === "true") {
+        exportHistoryToCSV();
+      }
+
+      const pagesContainer = document.getElementById("a4PagesContainer");
+      const noSurat = (document.getElementById("inputNoSurat").value || "Quotation_MASEMA").trim();
+      const safeTitle = noSurat.replace(/[\/\\?%*:|"<>]/g, "-");
+
+      const printWin = window.open("", "_blank");
+      if (printWin && pagesContainer) {
+        printWin.document.open();
+        printWin.document.write(`<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>${escapeHtml(safeTitle)} - PT. Makmur Sejahtera Mesindo</title>
+  <script src="https://cdn.tailwindcss.com"><\/script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    @page { size: A4 portrait; margin: 0; }
+    body { margin: 0; padding: 24px 0; background: #e2e8f0; display: flex; flex-direction: column; align-items: center; }
+    .toolbar { width: 210mm; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; background: #1b3c96; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 12px; }
+    .toolbar button { background: #fff; color: #1b3c96; border: none; padding: 6px 14px; border-radius: 6px; font-weight: 700; cursor: pointer; }
+    .a4-sheet {
+      width: 210mm; height: 297mm; min-height: 297mm; max-height: 297mm; overflow: hidden;
+      padding: 10mm 14mm 9mm 14mm; background: #ffffff; color: #1e293b;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+      display: flex; flex-direction: column; justify-content: space-between;
+      margin-bottom: 16px; page-break-after: always; break-after: page;
+    }
+    .a4-sheet:last-child { margin-bottom: 0; page-break-after: auto; break-after: auto; }
+    .a4-body-content { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+    .split-divider { display: flex; align-items: center; width: 100%; margin: 4px 0 10px 0; }
+    .split-line-left { width: 58%; height: 1.5px; background-color: #cbd5e1; }
+    .split-line-right { width: 42%; height: 4px; background-color: #1b3c96; }
+    @media print {
+      body { background: #ffffff !important; padding: 0 !important; display: block !important; }
+      .toolbar { display: none !important; }
+      .a4-sheet { box-shadow: none !important; margin: 0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <span><strong>Pratinjau PDF A4 Siap Cetak</strong> — ${escapeHtml(safeTitle)}</span>
+    <button onclick="window.print()">Simpan / Cetak PDF</button>
+  </div>
+  ${pagesContainer.innerHTML}
+  <script>
+    window.addEventListener('load', function() {
+      setTimeout(function() { window.print(); }, 500);
+    });
+  <\/script>
+</body>
+</html>`);
+        printWin.document.close();
+      } else {
+        window.print();
+      }
+    }
+
+    // Initialize application on load
+    window.addEventListener("DOMContentLoaded", () => {
+      loadSavedMasterLogo();
+      updateSheetsStatusUI();
+      populateCatalogDropdown();
+      restoreFormDraft();
+      renderItemsForm();
+      renderPreview();
+      renderHistoryList();
+
+      // Bind real-time listeners & auto-save to all static form inputs
+      [
+        "inputTanggal",
+        "inputNoSurat",
+        "inputCustomer",
+        "inputUp",
+        "inputEmailMob",
+        "inputPerihal",
+        "inputDiscount",
+        "inputIncludePPN",
+        "inputPengiriman",
+        "inputPembayaran",
+        "inputGaransi",
+        "inputSalesName",
+        "inputSalesPhone"
+      ].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener("input", () => {
+            renderPreview();
+            saveFormDraft();
+          });
+          el.addEventListener("change", () => {
+            renderPreview();
+            saveFormDraft();
+          });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
